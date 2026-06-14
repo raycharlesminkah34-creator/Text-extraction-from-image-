@@ -12,7 +12,7 @@ from openpyxl.utils import get_column_letter
 load_dotenv()
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "SORRY")
-MODEL_NAMES = ["gemini-2.5-flash-lite", "gemini-2.5-flash"]
+MODEL_NAME = "gemini-3.1-flash-lite"
 IMAGES_DIR = Path(__file__).parent/"images"
 
 SUPPORTED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
@@ -135,7 +135,7 @@ def extract_image(model, image_path: Path, max_tries: int = 3):
         except json.JSONDecodeError as e:
             print(f"[!] JSON parse error on attempt {attempt} for {image_path}: {e}")
             if attempt == max_tries:
-                return {"sample_id": None, "date_time": None, "results": {}, "error": "JSON parse failed"}
+                return {"sample_id": None, "results": {}, "error": "JSON parse failed"}
             time.sleep(2)
 
         except Exception as e:
@@ -145,10 +145,10 @@ def extract_image(model, image_path: Path, max_tries: int = 3):
                 return {"sample_id": None, "date_time": None, "results": {}, "error": "Quota exceeded"}
             
     
-    print(f"  [!] Error on attempt {attempt} for {image_path}: {e}")
-    if attempt == max_tries:
-        return {"sample_id": None, "date_time": None, "results": {}, "error": str(e)}
-    time.sleep(3)
+            print(f"  [!] Error on attempt {attempt} for {image_path}: {e}")
+            if attempt == max_tries:
+                return {"sample_id": None, "date_time": None, "results": {}, "error": str(e)}
+            time.sleep(3)
 
 
 
@@ -189,8 +189,7 @@ def natural_sort_key(path):
 
 def main():
     configure_gemini()
-    models = [genai.GenerativeModel(name) for name in MODEL_NAMES]
-
+    model = genai.GenerativeModel(MODEL_NAME)
     if len(sys.argv) > 1:
         image_dir = Path(sys.argv[1])
     else:
@@ -209,7 +208,6 @@ def main():
 
     all_results = []
     for i, image_path in enumerate(image_files, start=1):
-        model = models[(i - 1) % len(models)]
         print(f"[{i}/{len(image_files)}] {image_path.name}")
         data = extract_image(model, image_path)
         all_results.append({"data": data})
