@@ -206,6 +206,7 @@ def main():
         return
     print(f"Found {len(image_files)}: processing...\n")
 
+
     all_results = []
     for i, image_path in enumerate(image_files, start=1):
         model = models[(i - 1) % len(models)]
